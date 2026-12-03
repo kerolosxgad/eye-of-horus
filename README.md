@@ -2,7 +2,7 @@
 
 A live 3D map of the satellites and space debris orbiting Earth. Spin the globe, hover any of roughly 20,000 tracked objects, click one for its orbit and details, and filter the sky by owner, type, launch year and orbit.
 
-**[eye-of-hours.vercel.app](https://eye-of-hours.vercel.app/)**
+**[eye-of-hours.vercel.app](https://eye-of-horus.kerolosxgad.com/)**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![NASA Space Apps 2019](https://img.shields.io/badge/NASA%20Space%20Apps-2019-0b3d91.svg)](https://www.spaceappschallenge.org/)
