@@ -2,12 +2,12 @@
 
 A live 3D map of the satellites and space debris orbiting Earth. Spin the globe, hover any of roughly 20,000 tracked objects, click one for its orbit and details, and filter the sky by owner, type, launch year and orbit.
 
-**[eye-of-hours.vercel.app](https://eye-of-horus.kerolosxgad.com/)**
+**[eye-of-horus.vercel.app](https://eye-of-horus.kerolosxgad.com/)**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![NASA Space Apps 2019](https://img.shields.io/badge/NASA%20Space%20Apps-2019-0b3d91.svg)](https://www.spaceappschallenge.org/)
 [![GitHub Arctic Code Vault](https://img.shields.io/badge/GitHub-Arctic%20Code%20Vault-5fb3e6.svg)](https://archiveprogram.github.com/arctic-vault/)
-[![Refresh snapshot](https://github.com/kerolosxgad/eye-of-hours/actions/workflows/refresh-snapshot.yml/badge.svg)](https://github.com/kerolosxgad/eye-of-hours/actions/workflows/refresh-snapshot.yml)
+[![Refresh snapshot](https://github.com/kerolosxgad/eye-of-horus/actions/workflows/refresh-snapshot.yml/badge.svg)](https://github.com/kerolosxgad/eye-of-horus/actions/workflows/refresh-snapshot.yml)
 
 ## History
 
@@ -29,7 +29,7 @@ Version 2 (2026) is a complete rebuild. It keeps the original idea and adds live
 
 ## Data
 
-At startup the browser downloads orbital elements (GP/OMM) and catalog data (SATCAT) from CelesTrak and caches them in IndexedDB for two hours. That matches CelesTrak's update cycle and its request that clients not download unchanged data more often.
+At startup the browser downloads orbital elements (GP/OMM) and catalog data (SATCAT) from CelesTrak and caches them in IndexedDB for two horus. That matches CelesTrak's update cycle and its request that clients not download unchanged data more often.
 
 If CelesTrak can't be reached, the app falls back to the last cached copy. Failing that, it uses the bundled snapshot in `public/data/snapshot.json` and shows a badge with the snapshot's date. The snapshot also carries the constellation preset lists, so presets work offline.
 
