@@ -35,7 +35,7 @@ const cachedFetch: JsonFetcher = async <T>(url: string, signal?: AbortSignal): P
 };
 
 await mkdir(cacheDir, { recursive: true });
-const sats = await fetchLiveCatalog(AbortSignal.timeout(180_000), cachedFetch);
+const sats = await fetchLiveCatalog(AbortSignal.timeout(180_000), cachedFetch, { strict: true });
 
 // A failed group list should not cost us the catalog refresh: keep the previous list instead.
 const previous = await readFile(out, 'utf8')
