@@ -1,10 +1,14 @@
 /**
  * A compact, row-based encoding of the catalog, used for the committed fallback snapshot.
- * Field order is fixed by FIELDS; bump VERSION if it changes.
+ * Field order is fixed by Row; bump VERSION if the format changes.
+ *
+ * Version 2 adds `groups`: the NORAD ids of the CelesTrak groups behind the constellation
+ * presets, so those work when CelesTrak refuses the request. Version 1 files (which a
+ * service worker may still serve from its cache) decode with no groups.
  */
 import type { ObjectType, Sat } from './types.ts';
 
-const VERSION = 1;
+const VERSION = 2;
 
 type Row = [
   id: number,
@@ -34,14 +38,23 @@ export interface Snapshot {
   version: number;
   fetchedAt: string;
   rows: Row[];
+  /** CelesTrak group name → NORAD ids (version 2+). */
+  groups?: Record<string, number[]>;
+}
+
+export interface DecodedSnapshot {
+  fetchedAt: string;
+  sats: Sat[];
+  groups: Record<string, number[]>;
 }
 
 const round = (v: number, places: number) => Math.round(v * 10 ** places) / 10 ** places;
 
-export function encodeSnapshot(sats: Sat[], fetchedAt: string): Snapshot {
+export function encodeSnapshot(sats: Sat[], fetchedAt: string, groups: Record<string, number[]> = {}): Snapshot {
   return {
     version: VERSION,
     fetchedAt,
+    groups,
     rows: sats.map((s) => [
       s.id,
       s.name,
@@ -68,9 +81,13 @@ export function encodeSnapshot(sats: Sat[], fetchedAt: string): Snapshot {
   };
 }
 
-export function decodeSnapshot(snap: Snapshot): Sat[] {
-  if (snap.version !== VERSION) throw new Error(`Unsupported snapshot version ${snap.version}`);
-  return snap.rows.map((r) => ({
+export function decodeSnapshot(snap: Snapshot): DecodedSnapshot {
+  if (snap.version !== 1 && snap.version !== VERSION) throw new Error(`Unsupported snapshot version ${snap.version}`);
+  return { fetchedAt: snap.fetchedAt, sats: decodeRows(snap.rows), groups: snap.groups ?? {} };
+}
+
+function decodeRows(rows: Row[]): Sat[] {
+  return rows.map((r) => ({
     id: r[0],
     name: r[1],
     cospar: r[2],

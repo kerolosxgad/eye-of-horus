@@ -92,10 +92,29 @@ describe('filters', () => {
 });
 
 describe('snapshot', () => {
+  const groups = { stations: [25544], 'gps-ops': [24876, 28474] };
+  const encoded = () => JSON.parse(JSON.stringify(encodeSnapshot(sats, '2026-12-03T00:00:00Z', groups)));
+
   it('round-trips the catalog', () => {
-    const back = decodeSnapshot(JSON.parse(JSON.stringify(encodeSnapshot(sats, '2026-12-03T00:00:00Z'))));
-    expect(back).toHaveLength(3);
-    expect(back[0].el).toEqual(iss.el);
-    expect(back[0]).toMatchObject({ id: 25544, name: 'ISS (ZARYA)', owner: 'ISS', type: 'PAY', apogee: 423 });
+    const back = decodeSnapshot(encoded());
+    expect(back.fetchedAt).toBe('2026-12-03T00:00:00Z');
+    expect(back.sats).toHaveLength(3);
+    expect(back.sats[0].el).toEqual(iss.el);
+    expect(back.sats[0]).toMatchObject({ id: 25544, name: 'ISS (ZARYA)', owner: 'ISS', type: 'PAY', apogee: 423 });
+  });
+
+  it('round-trips the preset group lists', () => {
+    expect(decodeSnapshot(encoded()).groups).toEqual(groups);
+  });
+
+  it('still reads version 1 files, which have no group lists', () => {
+    const { groups: _, ...v1 } = { ...encoded(), version: 1 };
+    const back = decodeSnapshot(v1);
+    expect(back.sats).toHaveLength(3);
+    expect(back.groups).toEqual({});
+  });
+
+  it('rejects unknown versions', () => {
+    expect(() => decodeSnapshot({ ...encoded(), version: 99 })).toThrow(/version 99/);
   });
 });

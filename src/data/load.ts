@@ -1,5 +1,5 @@
 import { cacheGet, cacheSet } from './cache.ts';
-import { decodeSnapshot, type Snapshot } from './snapshot.ts';
+import { decodeSnapshot, type DecodedSnapshot, type Snapshot } from './snapshot.ts';
 import { fetchGp, fetchLiveCatalog } from './source.ts';
 import type { Catalog, Sat } from './types.ts';
 
@@ -40,13 +40,29 @@ async function load(onStage?: (stage: LoadStage) => void): Promise<Catalog> {
   if (stale) return { sats: stale.value, fetchedAt: new Date(stale.savedAt).toISOString(), source: 'cache' };
 
   onStage?.('snapshot');
-  const res = await fetch(`${import.meta.env.BASE_URL}data/snapshot.json`);
-  if (!res.ok) throw new Error(`Could not load the bundled snapshot (${res.status}).`);
-  const snap = (await res.json()) as Snapshot;
-  return { sats: decodeSnapshot(snap), fetchedAt: snap.fetchedAt, source: 'snapshot' };
+  const snap = await loadSnapshot();
+  return { sats: snap.sats, fetchedAt: snap.fetchedAt, source: 'snapshot' };
 }
 
-/** NORAD ids in a CelesTrak group (for presets such as GPS), cached like the catalog. */
+let snapshot: Promise<DecodedSnapshot> | null = null;
+
+/** The bundled snapshot, fetched at most once (it backs both the catalog and the group presets). */
+function loadSnapshot(): Promise<DecodedSnapshot> {
+  snapshot ??= (async () => {
+    const res = await fetch(`${import.meta.env.BASE_URL}data/snapshot.json`);
+    if (!res.ok) throw new Error(`Could not load the bundled snapshot (${res.status}).`);
+    return decodeSnapshot((await res.json()) as Snapshot);
+  })().catch((err: unknown) => {
+    snapshot = null; // let a later call retry
+    throw err;
+  });
+  return snapshot;
+}
+
+/**
+ * NORAD ids in a CelesTrak group (for presets such as GPS), cached like the catalog:
+ * fresh cache → live CelesTrak → stale cache → list bundled with the snapshot.
+ */
 export async function loadGroupIds(group: string): Promise<Set<number>> {
   const key = `group-v1:${group}`;
   const cached = await cacheGet<number[]>(key, REFRESH_MS);
@@ -59,6 +75,12 @@ export async function loadGroupIds(group: string): Promise<Set<number>> {
     // CelesTrak refuses repeat downloads per IP; an older list is fine for highlighting.
     const stale = await cacheGet<number[]>(key, Infinity);
     if (stale) return new Set(stale.value);
+    // Otherwise use the list bundled with the snapshot.
+    const bundled = await loadSnapshot().then(
+      (snap) => snap.groups[group],
+      () => undefined,
+    );
+    if (bundled?.length) return new Set(bundled);
     throw err;
   }
 }
