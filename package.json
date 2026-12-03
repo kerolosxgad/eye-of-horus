@@ -2,6 +2,17 @@
   "name": "eye-of-horus",
   "private": true,
   "version": "2.0.0",
+  "description": "A live 3D map of the satellites and space debris orbiting Earth.",
+  "license": "MIT",
+  "author": "Kerolos Gad",
+  "homepage": "https://eye-of-hours.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kerolosxgad/eye-of-hours.git"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

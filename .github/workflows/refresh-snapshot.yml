@@ -1,5 +1,5 @@
 # Refreshes the bundled fallback catalog (public/data/snapshot.json) from CelesTrak once a
-# day and commits it to master, which makes Netlify redeploy. The app only uses the
+# day and commits it to master, which makes Vercel redeploy. The app only uses the
 # snapshot when the live CelesTrak request fails, so keeping it recent matters most for
 # visitors on shared IPs that CelesTrak rate-limits.
 name: Refresh snapshot
